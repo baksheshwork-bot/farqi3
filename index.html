@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b4f57">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>فَرْقِع! مكتبة ألعاب الحركة</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Lalezar&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body data-phase="menu">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.6 5.6 21.300l1.6-7.100L1.8 9.4 9 8.600z"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></symbol>
+</svg>
+
+<video id="cam" playsinline muted></video>
+<canvas id="stage"></canvas>
+
+<div id="hud">
+  <div class="plate p1"><small></small><b>٠</b><i class="meter"><em></em><span></span></i></div>
+  <div class="clock"><b>٦٠</b></div>
+  <div class="plate p2"><small>لاعب ٢</small><b>٠</b><i class="meter"><em></em><span></span></i></div>
+</div>
+<button id="pauseBtn" aria-label="إيقاف مؤقت"><svg><use href="#i-pause"/></svg></button>
+<div id="fx" aria-hidden="true"></div>
+<div id="banner" role="status"><b></b><span></span></div>
+
+<main id="menu">
+  <header>
+    <h1>فَرْقِع!</h1>
+    <p>العب بجسمك قدّام الكاميرا</p>
+    <div class="total"><svg><use href="#i-star"/></svg><b id="total"></b></div>
+    <button class="icon" id="muteBtn" aria-label="الصوت"><svg><use href="#i-sound"/></svg></button>
+  </header>
+  <div class="bar">
+    <div class="seg" id="segPlayers" role="group" aria-label="عدد اللاعبين"><button data-v="1">لاعب واحد</button><button data-v="2">لاعبين</button></div>
+    <div class="seg" id="segWorld" role="group" aria-label="الخلفية"><button data-v="0">شوف نفسك</button><button data-v="1">عالم اللعبة</button></div>
+    <div class="seg" id="segCam" role="group" aria-label="الكاميرا"><button data-v="0">كاميرا أمامية</button><button data-v="1">كاميرا خلفية</button></div>
+  </div>
+  <p id="turn">لف الموبايل بالعرض عشان الصورة تملا الشاشة الكبيرة.</p>
+  <button id="partyBtn"><b>سهرة ألعاب</b><span>٤ ألعاب عشوائية ورا بعض، ومين يكسب في الآخر؟</span></button>
+  <div class="grid" id="grid"></div>
+  <p class="foot">صورة الكاميرا بتتعالج على جهازك بس، ومش بتتسجّل ولا بتتبعت.</p>
+</main>
+
+<div class="veil" id="veil"><section class="sheet" id="sheet" role="dialog" aria-modal="true"></section></div>
+<div class="cur" id="cur"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26"/></svg></div>
+<noscript>اللعبة محتاجة JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
