@@ -32,6 +32,7 @@ seg($("#segPlayers"), st.players, v => store.set("players", st.players = v));
 seg($("#segWorld"), st.world, v => store.set("world", st.world = v));
 const camUI = () => seg($("#segCam"), st.cam, v => store.set("cam", st.cam = v)); camUI();
 const muteUI = () => { $("#muteBtn").classList.toggle("mute", A.muted); $("#muteBtn use").setAttribute("href", A.muted ? "#i-mute" : "#i-sound"); }; muteUI();
+addEventListener("pointerdown", () => { A.unlock(); if (st.phase === "menu") A.play(); }); // browsers only allow sound after a touch
 $("#muteBtn").onclick = () => { A.unlock(); A.setMuted(!A.muted); muteUI(); };
 $("#partyBtn").onclick = () => {
   const list = GAMES.filter(g => g.time && playable(g)).sort(() => Math.random() - .5).slice(0, 4);
@@ -116,7 +117,7 @@ function count(dt) {
   if ((st.count -= dt) <= 0) { setPhase("play"); A.play(st.def.music); A.sfx("go"); banner("يلا!", "", .8); st.game = st.def.create(st.X); }
 }
 function finish() {
-  if (st.phase !== "play") return; setPhase("end"); A.stop(); A.sfx("win");
+  if (st.phase !== "play") return; setPhase("end"); A.stop(); A.sfx("win"); A.play({ delay: 2 });
   const { scores: [a, b] } = st.X, g = st.def, two = st.players === 2, n = g.stars.filter(s => a >= s * (st.party ? .62 : 1)).length, r = rec(g.id), nb = !two && !st.party && a > r.best;
   if (!two && !st.party) store.set("rec-" + g.id, { best: Math.max(a, r.best), stars: Math.max(n, r.stars) });
   const P = st.party; if (P) { P.i++; P.stars += n; if (a !== b) P.wins[a > b ? 0 : 1]++; }
@@ -131,7 +132,7 @@ function finish() {
       { next: () => start(P.list[P.i]), again: () => P ? $("#partyBtn").onclick() : start(g), back: toMenu });
   }, 900);
 }
-function toMenu() { closeSheet(); A.stop(); S.clear(); clearFx(); st.game = null; st.party = null; setPhase("menu"); buildMenu(); }
+function toMenu() { closeSheet(); if (st.phase !== "end") A.stop(); A.play(); S.clear(); clearFx(); st.game = null; st.party = null; setPhase("menu"); buildMenu(); }
 function pause() {
   if (!["play", "count", "ready"].includes(st.phase)) return; const from = st.phase; setPhase("pause"); A.suspend(true);
   const camBtn = () => T.mode === "pointer" ? "" : act("cam", st.cam ? "حوّل للكاميرا الأمامية" : "حوّل للكاميرا الخلفية", true);
@@ -169,12 +170,12 @@ function hover(dt) {
 let last = performance.now(), slow = 16;
 function frame(now) {
   requestAnimationFrame(frame); const raw = now - last; const dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now;
-  if (st.phase === "menu") return;
+  A.pump(); if (st.phase === "menu") return;
   if (st.phase === "play" && raw < 250) { slow += (raw - slow) * .02; if (slow > 32) { slow = 16; S.lowerQuality(); } }
   if (st.phase !== "pause") T.update(dt, now);
   if (st.phase === "ready") ready(dt); else if (st.phase === "count") count(dt);
   else if (st.phase === "play") {
-    const X = st.X; X.t += dt; A.pump(); st.game.update(dt);
+    const X = st.X; X.t += dt; st.game.update(dt);
     if (X.time && st.phase === "play") { const l = Math.max(0, X.time - X.t), s = ar(Math.ceil(l)), c = $(".clock b"); if (c.textContent !== s) { c.textContent = s; $(".clock").classList.toggle("low", l <= 10); if (l <= 5 && l > 0) A.sfx("tick"); } if (l <= 0) finish(); }
   } else if (st.phase === "end" && $("#veil").classList.contains("show")) hover(dt);
   S.drawPlayers(T, dt, st.phase !== "pause", st.world); S.render(dt, A.beat());

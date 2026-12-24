@@ -10,7 +10,7 @@ const each = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
 // ============ 1. Bubbles ============
 const bubbles = {
-  id: "bubbles", title: "الفقاعات", color: "#0f8f97", style: 1, time: 60, stars: [60, 120, 200], music: { bpm: 104, seed: 3 },
+  id: "bubbles", title: "الفقاعات", color: "#0f8f97", style: 1, time: 60, stars: [60, 120, 200], music: { song: "bubbles" },
   desc: "فرقعها قبل ما تطير", how: ["المس الفقاعات بإيدك", "الكبيرة بتنفجر لفقاعات صغيرة، والموجة بتفرقع كل اللي حواليك", "ابعد عن القنفد الأحمر"],
   art: () => grp(put(mesh(G.sphere, bubbleMat("#4fe3e6", .4)), -.35, .15, 0, 1.15), put(mesh(G.sphere, bubbleMat("#ffc53d", .6)), .95, .85, .2, .5), put(mesh(G.sphere, bubbleMat("#9fd8ff", .4)), .55, -1.15, .6, .42), put(mesh(G.thorn, mat("#e23a4b")), 1.05, -.4, .3, .5)),
   create(X) {
@@ -54,7 +54,7 @@ const bubbles = {
 
 // ============ 2. Dance & freeze ============
 const freeze = {
-  id: "freeze", title: "ارقص وتجمّد", color: "#a3245f", style: 2, time: 0, stars: [260, 420, 600], music: { bpm: 122, seed: 11 },
+  id: "freeze", title: "ارقص وتجمّد", color: "#a3245f", style: 2, time: 0, stars: [260, 420, 600], music: { song: "freeze" },
   desc: "المزيكا وقفت؟ اتجمّد!", how: ["ارقص بكل جسمك طول ما المزيكا شغالة", "نفّذ الحركة المطلوبة عشان النقط تتضاعف", "لما المزيكا تقف، اثبت مكانك"],
   art: () => { const g = grp(put(mesh(new THREE.IcosahedronGeometry(1.35, 4), mat("#dfe9f5", { metalness: 1, roughness: .12, flatShading: true })), 0, -.1, 0), put(mesh(G.cyl, mat("#ffc53d", GOLD)), 0, 1.38, 0)); g.children[1].scale.set(.25, .25, .25); g.rotation.z = .15; return g; },
   create(X) {
@@ -85,7 +85,7 @@ const freeze = {
       else {
         for (let p = 0; p < X.players; p++) if (ok[p]) X.score(p, 20, X.lane(p).cx, 0, { label: "ثبات تام ", color: "#bfeaff" });
         if (round++ >= ROUNDS) return X.end();
-        mode = "dance"; dur = Math.max(2.6, 5.6 - round * .3) + R(0, 1.8); cue = pick(cues.filter(c => c !== cue)); X.A.play({ ...freeze.music, bpm: 118 + round * 4 }); X.banner("ارقص!", cue[0]);
+        mode = "dance"; dur = Math.max(2.6, 5.6 - round * .3) + R(0, 1.8); cue = pick(cues.filter(c => c !== cue)); X.A.play({ ...freeze.music, bpm: 118 + round * 4, bar: round * 4 }); X.banner("ارقص!", cue[0]);
         X.hud(`${round.toLocaleString("ar-EG")}/${ROUNDS.toLocaleString("ar-EG")}`);
       }
     } };
@@ -94,7 +94,7 @@ const freeze = {
 
 // ============ 3. Goalkeeper ============
 const keeper = {
-  id: "keeper", title: "حارس الحارة", color: "#1e7a3c", style: 3, time: 60, stars: [30, 60, 100], music: { bpm: 112, seed: 5, full: false },
+  id: "keeper", title: "حارس الحارة", color: "#1e7a3c", style: 3, time: 60, stars: [30, 60, 100], music: { song: "keeper" },
   desc: "صدّ الكور بإيدك وجسمك", how: ["الدايرة بتوريك الكورة رايحة فين", "صدّ بإيدك أو دراعك أو راسك", "القنبلة سيبها تعدّي"],
   art: () => { const b = put(mesh(G.ball, footballMat()), .1, 0, 0, 1.35); b.rotation.set(.4, .5, .2); return grp(b); },
   create(X) {
@@ -136,7 +136,7 @@ const keeper = {
 
 // ============ 4. Asteroids ============
 const space = {
-  id: "space", title: "عاصفة النيازك", color: "#3b2a7a", style: 4, time: 60, needsBody: true, stars: [35, 70, 110], music: { bpm: 126, seed: 8, root: 130.8 },
+  id: "space", title: "عاصفة النيازك", color: "#3b2a7a", style: 4, time: 60, needsBody: true, stars: [35, 70, 110], music: { song: "space" },
   desc: "فادي بجسمك ولمّ الجواهر", how: ["ميّل راسك وجسمك بعيد عن النيازك", "الدايرة الحمرا مكان الخبطة الجاية", "لمّ الجواهر بإيدك"],
   art: () => { const r = put(mesh(G.rocks[1], mat("#9a7f72", { roughness: .85, flatShading: true })), -.35, .15, 0, 1.15); r.rotation.set(.5, .4, 0); return grp(r, put(mesh(G.gem, mat("#35e0d0", { emissive: "#0aa", emissiveIntensity: .5, roughness: .1 })), .95, -.75, .8, .55), put(mesh(G.gem, mat("#ff8ad8", { emissive: "#a26", emissiveIntensity: .5, roughness: .1 })), 1.05, .95, .3, .32)); },
   create(X) {
@@ -184,7 +184,7 @@ const space = {
 const DC = ["#ff5a5f", "#ffc53d", "#35e0d0", "#ff8ad8"];
 const drumMesh = c => { const d = mesh(G.drum, mat(c, { roughness: .3 })), s = mesh(G.cyl, mat("#fff4dc", { roughness: .6 })), r = mesh(G.ring, mat("#ffc53d", GOLD)); s.scale.set(.93, .05, .93); s.position.y = .8; r.rotation.x = Math.PI / 2; r.position.y = .8; return grp(d, s, r); };
 const drums = {
-  id: "drums", title: "طبلة ونغم", color: "#b3301f", style: 5, time: 62, stars: [90, 170, 260], music: { bpm: 100, seed: 21 },
+  id: "drums", title: "طبلة ونغم", color: "#b3301f", style: 5, time: 62, stars: [90, 170, 260], music: { song: "drums", bpm: 100 },
   desc: "اضرب الطبلة على الإيقاع", how: ["كل طبلة ليها لون، والنغمة بتيجي عليها", "اضرب بإيدك لحظة ما النغمة توصل", "ارفع إيدك بعد كل ضربة عشان تضرب تاني"],
   art: () => { const d = drumMesh("#1fa7a0"); d.rotation.set(.62, 0, -.22); return put(d, 0, -.05, 0, 1.4); },
   create(X) {
@@ -235,7 +235,7 @@ const SHAPES = [
   ["فانوس", [[0, 1], [-.5, .5], [-.7, -.1], [-.4, -.85], [.4, -.85], [.7, -.1], [.5, .5]]],
 ];
 const stars = {
-  id: "stars", title: "وصّل النجوم", color: "#23406e", style: 6, time: 60, stars: [40, 80, 120], music: { bpm: 88, seed: 14 },
+  id: "stars", title: "وصّل النجوم", color: "#23406e", style: 6, time: 60, stars: [40, 80, 120], music: { song: "stars" },
   desc: "ارسم في السما بإيدك", how: ["المس النجوم بالترتيب ١، ٢، ٣…", "كل ما تخلص أسرع تاخد نقط أكتر", "بعد كل رسمة تطلع رسمة أصعب"],
   art: () => { const g = grp(), P = SHAPES[0][1]; P.forEach(([x, y], i) => { g.add(put(mesh(G.star, mat("#ffc53d", GOLD)), x * 1.35, y * 1.35 - .1, 0, .36)); const [a, b] = P[(i + 1) % 5]; const m = mesh(G.cyl, mat("#fff1c9", { emissive: "#ffc53d", emissiveIntensity: .6 })), dx = (a - x) * 1.35, dy = (b - y) * 1.35; m.position.set((x + a) * .675, (y + b) * .675 - .1, -.1); m.scale.set(.045, Math.hypot(dx, dy), .045); m.rotation.z = Math.atan2(dy, dx) - Math.PI / 2; g.add(m); }); return g; },
   create(X) {
@@ -268,7 +268,7 @@ const POSES = [ // screen-left arm [upper, fore], screen-right arm; degrees, 0 =
 ];
 const limb = c => { const m = mesh(G.cap, c); return m; };
 const poses = {
-  id: "poses", title: "قلّد التمثال", color: "#c4611a", style: 7, time: 60, needsBody: true, stars: [70, 140, 230], music: { bpm: 108, seed: 17 },
+  id: "poses", title: "قلّد التمثال", color: "#c4611a", style: 7, time: 60, needsBody: true, stars: [70, 140, 230], music: { song: "poses" },
   desc: "اعمل نفس الوقفة بسرعة", how: ["الدراعات الشفافة بتوريك الوقفة المطلوبة", "حرّك دراعاتك لحد ما كلها تنوّر أخضر", "اثبت لحظة، وكل ما تكون أسرع تكسب أكتر"],
   art: () => { const m = mat("#ffc53d", GOLD), g = grp(put(mesh(G.sphere, m), 0, 1.05, 0, .46), put(limb(m), 0, -.35, 0)); g.children[1].scale.set(1, .85, .7); for (const [x, y, r] of [[-.85, .3, 90], [.85, .3, 90], [-1.3, .75, 0], [1.3, .75, 0]]) { const l = put(limb(m), x, y, 0); l.scale.set(.32, .48, .32); l.rotation.z = r * RAD; g.add(l); } return put(g, 0, -.1, 0, .98); },
   create(X) {
@@ -298,7 +298,7 @@ const poses = {
 // ============ 8. Balloons ============
 const BC = ["#ff4d5e", "#ffc53d", "#8a5cff", "#1fc7a8"];
 const balloon = {
-  id: "balloon", title: "البالونة", color: "#1b74b8", style: 8, time: 60, stars: [35, 75, 120], music: { bpm: 116, seed: 26, root: 164.8 },
+  id: "balloon", title: "البالونة", color: "#1b74b8", style: 8, time: 60, stars: [35, 75, 120], music: { song: "balloon" },
   desc: "أوعى تقع على الأرض", how: ["خبّط البالونة لفوق بإيدك أو راسك", "وجّهها على النجوم عشان نقط زيادة", "لاعبين؟ عدّيها من فوق الشبكة لخصمك"],
   art: () => { const g = grp(put(mesh(G.balloon, mat("#ff4d5e", { roughness: .16 })), -.3, .25, 0, 1.12), put(mesh(G.balloon, mat("#ffc53d", { roughness: .16 })), 1, .55, -.6, .72)); g.rotation.z = -.12; return g; },
   create(X) {
