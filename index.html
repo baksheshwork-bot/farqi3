@@ -20,6 +20,9 @@
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21C5 15.400 2 11.700 2 7.900A5.200 5.200 0 0112 5.700 5.200 5.200 0 0122 7.900C22 11.700 19 15.400 12 21z"/></symbol>
   <symbol id="i-flame" viewBox="0 0 24 24"><path d="M13.500 1.500c.6 3.800 6 6.300 6 12.200A7.500 7.500 0 0112 21.900a7.500 7.500 0 01-7.500-7.800c0-3 1.700-4.700 2.900-6.600.7 1.500 1.300 2.300 2.300 2.900C9.500 6.700 11 3.600 13.500 1.500zM12.200 12.800c-1.400 1.500-2.600 2.400-2.600 4.100a2.500 2.500 0 005 .1c0-1.500-1.200-2.400-2.400-4.200z" fill-rule="evenodd"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5L19.500 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M15.500 4L7.500 12l8 8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M8.500 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></symbol>
 </svg>
 
@@ -38,22 +41,34 @@
 <main id="menu">
   <header>
     <h1>فَرْقِع!</h1>
-    <p>العب بجسمك قدّام الكاميرا</p><p id="far" hidden>اختار من بعيد: ارفع إيدك قدّام صدرك، ودّي الدايرة على اللعبة وثبّتها ثانية. ارفعها خالص أو نزّلها خالص عشان تقلّب.</p>
+    <p>العب بجسمك قدّام الكاميرا</p>
     <div class="total"><span id="rank"></span><svg><use href="#i-star"/></svg><b id="total"></b></div>
     <button class="icon" id="muteBtn" aria-label="الصوت"><svg><use href="#i-sound"/></svg></button>
   </header>
-  <div class="bar">
-    <div class="seg" id="segPlayers" role="group" aria-label="عدد اللاعبين"><button data-v="1">لاعب واحد</button><button data-v="2">لاعبين</button></div>
-    <div class="seg" id="segWorld" role="group" aria-label="الخلفية"><button data-v="0">شوف نفسك</button><button data-v="1">عالم اللعبة</button></div>
-    <div class="seg" id="segCam" role="group" aria-label="الكاميرا"><button data-v="0">كاميرا أمامية</button><button data-v="1">كاميرا خلفية</button></div>
-  </div>
+  <aside id="side">
+    <div id="mirror">
+      <canvas id="me"></canvas>
+      <button id="handBtn" data-touch><b>اختار بإيدك من بعيد</b><span>دوس هنا وشغّل الكاميرا</span></button>
+      <button id="offBtn" data-touch aria-label="اقفل الكاميرا"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <p id="far" role="status"></p>
+    <div class="bar">
+      <div class="seg" id="segPlayers" role="group" aria-label="عدد اللاعبين"><button data-v="1">لاعب واحد</button><button data-v="2">لاعبين</button></div>
+      <div class="seg" id="segWorld" role="group" aria-label="الخلفية"><button data-v="0">شوف نفسك</button><button data-v="1">عالم اللعبة</button></div>
+      <div class="seg" id="segCam" role="group" aria-label="الكاميرا"><button data-v="0">كاميرا أمامية</button><button data-v="1">كاميرا خلفية</button></div>
+    </div>
+  </aside>
   <p id="turn">لف الموبايل بالعرض عشان الصورة تملا الشاشة الكبيرة.</p>
   <div class="top">
     <button id="dailyBtn"><b>تحدي النهارده</b><span></span><i id="flame" hidden><svg><use href="#i-flame"/></svg><b></b></i></button>
     <button id="partyBtn"><b>سهرة ألعاب</b><span>٤ ألعاب ورا بعض، كل واحدة حركة مختلفة</span></button>
   </div>
   <div class="seg" id="kinds" role="group" aria-label="نوع اللعبة"></div>
-  <div class="grid" id="grid"></div>
+  <div id="shelf">
+    <button class="flip" id="prevBtn" data-again aria-label="الألعاب اللي قبلها"><svg><use href="#i-prev"/></svg></button>
+    <div class="grid" id="grid"></div>
+    <button class="flip" id="nextBtn" data-again aria-label="ألعاب تانية"><svg><use href="#i-next"/></svg><span id="pageNo"></span></button>
+  </div>
   <p class="foot">صورة الكاميرا بتتعالج على جهازك بس، ومش بتتسجّل ولا بتتبعت.</p>
 </main>
 

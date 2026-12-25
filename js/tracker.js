@@ -73,6 +73,7 @@ export const T = {
     this.lastVT = -1; this.grid = null; this.forget();
     if (err) throw err;
   },
+  stopCamera() { this.video?.srcObject?.getTracks().forEach(t => t.stop()); if (this.video) this.video.srcObject = null; this.mode = "none"; this.forget(); },
   forget() { this.bodies.forEach(b => { b.present = false; b.lost = 9; b.base.set = false; b.growT = 0; }); this.crossT = null; },
 
   // The model runs on its own thread when the phone allows it, otherwise on the page like before.
@@ -119,18 +120,18 @@ export const T = {
     createImageBitmap(v, size).catch(() => createImageBitmap(v)).then(img => { if (this.worker === w) w.postMessage({ img, t }, [img]); else img.close(); }, e => { console.warn(e); this.busy = false; if (++this.fails > 5) this.fire(); });
   },
   async setPlayers(n) {
+    const me = this.asked = (this.asked || 0) + 1; // only the latest wish counts
     if (n !== this.players) {
       if (this.worker) await new Promise(ok => { const t = setTimeout(ok, 6000); this.onPlayers = () => { clearTimeout(t); ok(); }; this.worker.postMessage({ players: n }); });
       else if (this.lm) await this.lm.setOptions({ numPoses: n });
     }
-    this.players = n; this.forget();
+    if (me === this.asked) { this.players = n; this.forget(); }
   },
 
   // video-normalised landmark -> mirrored, cover-fitted world position
-  toWorld(nx, ny) {
-    const { w, h } = this.view, va = (this.video?.videoWidth || 4) / (this.video?.videoHeight || 3), a = w / h;
-    const cw = va > a ? h * va : w, ch = va > a ? h : w / va;
-    return [(.5 - nx) * cw, (.5 - ny) * ch];
+  toWorld(nx, ny) { const [cw, ch] = this.span(); return [(.5 - nx) * cw, (.5 - ny) * ch]; },
+  span() { // how big the whole camera picture is in world units
+    const { w, h } = this.view, va = (this.video?.videoWidth || 4) / (this.video?.videoHeight || 3); return va > w / h ? [h * va, h] : [w, w / va];
   },
 
   // Who is who. Players keep their identity when they lean across each other, and only trade places if they really swapped sides.
