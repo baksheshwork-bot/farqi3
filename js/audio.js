@@ -1,8 +1,8 @@
-// All sound is synthesised here, and every tune is original: maqsoum percussion, bass, chords, a lead, and effects.
+// All sound is synthesised here, and every tune is original: Egyptian percussion, bass, chords, a lead, and effects.
 let ctx = null, master, bus, noise, muted = localStorage.getItem("farqi3-mute") === "1";
-const M = { on: false, next: 0, step: 0, start: 0, bpm: 110, root: 146.8, song: null };
+const M = { on: false, next: 0, step: 0, start: 0, bpm: 110, root: 146.8, song: null, quiet: false };
 let paused = false; // paused by the game, as opposed to interrupted by the phone
-const MAQSOUM = "DT.TD.T."; // one bar of eighth notes
+const BEAT = { maqsoum: "DT.TD.T.", saidi: "DT.DD.T.", baladi: "DD.TD.T.", malfuf: "D..T..T.", ayyub: "D..TD.T.", karachi: "T..TD.T." }; // one bar of eighth notes
 
 function out(node, vol, t, dur, dest = master) {
   const g = ctx.createGain();
@@ -45,7 +45,7 @@ const stab = (t, fs, d, v) => voice(t, d, v, fs.flatMap(f => [["sawtooth", f, .2
 const clap = (t, v) => { for (const x of [0, .012, .026]) hiss(t + x, .09, v, "bandpass", 1700, 1.2, bus); };
 const riq = (t, v) => hiss(t, .05, v, "highpass", 6500, 1, bus);
 
-// ---------- songs: one character per eighth note. 0-9 a-e = step of the scale, - = hold, . = rest ----------
+// ---------- songs: one character per eighth note. 0-9 a-e = step of the scale, - = hold, . = rest; rh = rhythm, maqsoum if not given ----------
 const HJ = [0, 1, 4, 5, 7, 8, 10], MN = [0, 2, 3, 5, 7, 8, 10], MJ = [0, 2, 4, 5, 7, 9, 11], KD = [0, 1, 3, 5, 7, 8, 10];
 export const SONGS = {
   menu:    { bpm: 104, root: 146.8, sc: HJ, lead: "oud", vol: .6, ch: "0010 3010", a: ["4-45434-", "2-23210-", "1-12123-", "0---4-7-"], b: ["7-7876-5", "4-45434-", "3-34321-", "0-0-0---"] },
@@ -57,6 +57,16 @@ export const SONGS = {
   stars:   { bpm: 88, root: 196, sc: MJ, lead: "nay", ch: "0234 0310", a: ["4---7---", "6-5-4---", "5---4-3-", "4-------"], b: ["9---8-7-", "7---5---", "5-6-7-8-", "7-------"] },
   poses:   { bpm: 110, root: 155.6, sc: KD, lead: "oud", ch: "0260 2510", a: ["4-4-4543", "2---1-2-", "3-3-432-", "2-210---"], b: ["7-7-8-7-", "5-7-5---", "5-5-6-5-", "2-210---"] },
   balloon: { bpm: 118, root: 164.8, sc: MJ, lead: "synth", ch: "0214 0130", a: ["2-4-2-4-", "5-4-2---", "1-3-1-3-", "4-3-1---"], b: ["7-767-9-", "8-7-5---", "5-567-5-", "4---7---"] },
+  rope:    { bpm: 126, root: 174.6, sc: MJ, lead: "synth", rh: "saidi", ch: "0340 0514", a: ["0-2-4-2-", "5-4-5-3-", "4-3-1-4-", "2-1-0---"], b: ["7-747-4-", "9-7-5-7-", "8-7-5-3-", "4-6-8---"] },
+  bread:   { bpm: 108, root: 164.8, sc: MN, lead: "mizmar", ch: "0306 0354", a: ["0-2-3-4-", "5-5-3-1-", "4-3-2-0-", "1-1-3---"], b: ["7-7-6-4-", "5-6-7-5-", "7-5-3-5-", "4-3-1-4-"] },
+  tray:    { bpm: 92, root: 146.8, sc: HJ, lead: "oud", rh: "malfuf", ch: "0010 3060", a: ["4---2---", "0-2-4---", "5-6-5-3-", "2---0---"], b: ["7-6-5---", "6-4-2---", "5-4-3-1-", "0-------"] },
+  clap:    { bpm: 122, root: 155.6, sc: KD, lead: "bells", rh: "karachi", ch: "0202 3160", a: ["0.0.2.4.", "4.3.2.3.", "0.0.3.2.", "1.2.0.0."], b: ["7.5.3.5.", "5.3.1.3.", "3.4.5.4.", "4.2.0..."] },
+  laser:   { bpm: 104, root: 130.8, sc: MN, lead: "synth", rh: "malfuf", ch: "0060 5340", a: ["0..2..3.", "4...3.2.", "1..3..4.", "3.2.0..."], b: ["7..6..5.", "5..3..1.", "4.6.8.6.", "7......."] },
+  simon:   { bpm: 114, root: 164.8, sc: KD, lead: "mizmar", rh: "baladi", ch: "0620 3620", a: ["0-0-2-4-", "3-4-3-1-", "2-3-4-2-", "0---0---"], b: ["5-5-7-5-", "6-5-3-4-", "4-3-2-1-", "0-2-0---"] },
+  run:     { bpm: 132, root: 146.8, sc: MN, lead: "synth", rh: "ayyub", ch: "0056 3546", a: ["0-0232-0", "4-4343-2", "5-5767-5", "6-5-4-3-"], b: ["7-8-9-7-", "9-7-9-a-", "b-a-8-6-", "8---6---"] },
+  fly:     { bpm: 94, root: 174.6, sc: MJ, lead: "nay", rh: "malfuf", ch: "0543 0234", a: ["4-----5-", "7---5-4-", "6---4-3-", "5-------"], b: ["7-8-9---", "9---8-6-", "7-5-3-5-", "4-------"] },
+  koshary: { bpm: 124, root: 146.8, sc: HJ, lead: "oud", rh: "saidi", ch: "0013 0360", a: ["4-424-6-", "4-2-0---", "3-5-6-5-", "5-3-0-3-"], b: ["7-6-4-6-", "7-5-3-5-", "6-5-4-3-", "2-4-0---"] },
+  tug:     { bpm: 106, root: 130.8, sc: KD, lead: "mizmar", rh: "baladi", ch: "0060 5360", a: ["0---0-2-", "3-2-0---", "1---3-4-", "4-3-2-0-"], b: ["5-7-5---", "5-3-2-3-", "4-3-1-3-", "0-------"] },
 };
 const note = (d, sc = M.song?.sc || HJ) => M.root * 2 ** ((sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7)) / 12);
 
@@ -84,9 +94,10 @@ export const A = {
   play({ song = "menu", bpm, bar = 0, delay = .08 } = {}) {
     const g = SONGS[song]; if (!ctx || !g || (song === "menu" && M.on && M.song === g)) return;
     bus.gain.setTargetAtTime(.75 * (g.vol || 1), ctx.currentTime, .02);
-    Object.assign(M, { on: true, song: g, bpm: bpm || g.bpm, root: g.root, step: 0, bar, start: ctx.currentTime + delay, next: ctx.currentTime + delay });
+    Object.assign(M, { on: true, quiet: false, song: g, bpm: bpm || g.bpm, root: g.root, step: 0, bar, start: ctx.currentTime + delay, next: ctx.currentTime + delay });
   },
   stop() { M.on = false; },
+  quiet(on) { M.quiet = on; }, // percussion only
   get beatLen() { return 60 / M.bpm; },
   // seconds since the music started, or null when the audio clock is not running
   pos() { return ctx && ctx.state === "running" && M.on ? ctx.currentTime - M.start : null; },
@@ -96,10 +107,11 @@ export const A = {
     const e = 30 / M.bpm;
     if (M.next < ctx.currentTime - .5) { const k = Math.ceil((ctx.currentTime - M.next) / e); M.next += k * e; M.step += k; }
     while (M.next < ctx.currentTime + .15) {
-      const g = M.song, s = M.step % 8, t = M.next, c = MAQSOUM[s], bar = M.bar + Math.floor(M.step / 8), sec = Math.floor(bar / 4) % 8; // 32 bars: A A B A, then the same with more layers
+      const g = M.song, s = M.step % 8, t = M.next, c = BEAT[g.rh || "maqsoum"][s], bar = M.bar + Math.floor(M.step / 8), sec = Math.floor(bar / 4) % 8; // 32 bars: A A B A, then the same with more layers
       const more = sec > 3, B = sec % 4 === 2, tune = B ? g.b : g.a, ch = parseInt(g.ch.replace(" ", "")[(B ? 4 : 0) + bar % 4]), fill = bar % 8 === 7 && s > 4;
       if (c === "D") dum(t, .8); if (c === "T") tek(t, .34); tek(t + e / 2, .08); riq(t, s % 2 ? .1 : .05); if (more) riq(t + e / 2, .06);
       if (s === 2 || s === 6) clap(t, more || B ? .22 : .12); if (fill) { tek(t, .25); tek(t + e / 2, .3); }
+      if (M.quiet) { M.next += e; M.step++; continue; }
       if (c === "D" || s === 3 || s === 6) bass(t, note(ch) / 2 * (s === 6 ? 1.5 : 1), e * .95);
       if (s % 2) stab(t, [0, 2, 4].map(k => note(ch + k)), e * .7, more ? .17 : .13);
       const line = tune[bar % 4], x = line[s];
@@ -124,6 +136,19 @@ export const A = {
       whoosh() { hiss(t, .35, .14, "bandpass", 900 + Math.random() * 500, 1.5); },
       freeze() { osc(t, 2400, .5, "triangle", .2, 300); hiss(t, .4, .25, "highpass", 5000); },
       dum() { dum(t, .9); }, tek() { tek(t, .6); },
+      pad() { const f = note([0, 2, 4, 7][k % 4]) * 2; osc(t, f * 1.12, .34, "sine", .5, f * .92); osc(t, f * 2, .12, "triangle", .22, f * 1.8); hiss(t, .04, .4, "bandpass", 2400, 1.2); }, // four tuned drums
+      clap() { for (const x of [0, .011, .024]) hiss(t + x, .11, .55, "bandpass", 1500, 1); },
+      whip() { hiss(t, .15, .22, "bandpass", 1500, 1.4); osc(t, 190, .07, "triangle", .25, 90); },
+      glass() { [2100, 3150, 4720, 6200].forEach((f, i) => osc(t + i * .012, f, .3, "sine", .11)); hiss(t, .12, .3, "highpass", 5000); },
+      clink() { osc(t, 2640, .18, "sine", .14); osc(t + .01, 3960, .12, "sine", .07); },
+      buzz() { osc(t, 480, .3, "sawtooth", .05 + .02 * Math.min(k, 3), 560); osc(t, 487, .3, "square", .02, 550); },
+      zap() { osc(t, 1700, .3, "sawtooth", .18, 110); hiss(t, .2, .25, "bandpass", 2800, .8); },
+      coin() { osc(t, 1319, .07, "square", .07); osc(t + .06, 1760, .18, "square", .07); },
+      jump() { osc(t, 330, .18, "triangle", .32, 780); },
+      crumble() { for (let i = 0; i < 5; i++) { osc(t + i * .06, 260 - i * 28, .1, "triangle", .3, 120); hiss(t + i * .06, .07, .25, "lowpass", 1400); } },
+      heart() { osc(t, 392, .2, "triangle", .35, 370); osc(t + .16, 262, .4, "triangle", .35, 220); },
+      up() { [0, 2, 4, 7].forEach((d, i) => osc(t + i * .07, note(d + 7), .22, "triangle", .24)); hiss(t, .4, .12, "highpass", 4000); },
+      cheer() { const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = noise; s.loop = true; f.type = "bandpass"; f.frequency.value = 1150; f.Q.value = .7; g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(.3, t + .25); g.gain.exponentialRampToValueAtTime(.001, t + 1.5); s.connect(f).connect(g).connect(master); s.start(t); s.stop(t + 1.6); },
       win() { [0, 2, 4, 6, 7].forEach((d, i) => osc(t + i * .11, note(d + 7), .4, "triangle", .25)); dum(t); dum(t + .44); tek(t + .22, .5); tek(t + .33, .5); },
     })[name]?.();
   },

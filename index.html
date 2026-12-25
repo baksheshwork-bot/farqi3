@@ -17,6 +17,9 @@
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l3 6.6 7.2.8-5.4 4.8 1.6 7.1L12 17.6 5.6 21.300l1.6-7.100L1.8 9.4 9 8.600z"/></symbol>
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21C5 15.400 2 11.700 2 7.900A5.200 5.200 0 0112 5.700 5.200 5.200 0 0122 7.900C22 11.700 19 15.400 12 21z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M13.500 1.500c.6 3.800 6 6.300 6 12.200A7.500 7.500 0 0112 21.900a7.500 7.500 0 01-7.500-7.800c0-3 1.700-4.700 2.900-6.600.7 1.500 1.300 2.300 2.300 2.900C9.500 6.700 11 3.600 13.500 1.500zM12.200 12.800c-1.400 1.500-2.600 2.400-2.600 4.100a2.500 2.500 0 005 .1c0-1.500-1.200-2.400-2.400-4.200z" fill-rule="evenodd"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.500 12.500l5 5L19.500 7" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></symbol>
 </svg>
 
@@ -24,9 +27,9 @@
 <canvas id="stage"></canvas>
 
 <div id="hud">
-  <div class="plate p1"><small></small><b>٠</b><i class="meter"><em></em><span></span></i></div>
+  <div class="plate p1"><small></small><b>٠</b><i class="hearts"></i><i class="meter"><em></em><span></span></i></div>
   <div class="clock"><b>٦٠</b></div>
-  <div class="plate p2"><small>لاعب ٢</small><b>٠</b><i class="meter"><em></em><span></span></i></div>
+  <div class="plate p2"><small>لاعب ٢</small><b>٠</b><i class="hearts"></i><i class="meter"><em></em><span></span></i></div>
 </div>
 <button id="pauseBtn" aria-label="إيقاف مؤقت"><svg><use href="#i-pause"/></svg></button>
 <div id="fx" aria-hidden="true"></div>
@@ -35,8 +38,8 @@
 <main id="menu">
   <header>
     <h1>فَرْقِع!</h1>
-    <p>العب بجسمك قدّام الكاميرا</p>
-    <div class="total"><svg><use href="#i-star"/></svg><b id="total"></b></div>
+    <p>العب بجسمك قدّام الكاميرا</p><p id="far" hidden>اختار من بعيد: ارفع إيدك قدّام صدرك، ودّي الدايرة على اللعبة وثبّتها ثانية. ارفعها خالص أو نزّلها خالص عشان تقلّب.</p>
+    <div class="total"><span id="rank"></span><svg><use href="#i-star"/></svg><b id="total"></b></div>
     <button class="icon" id="muteBtn" aria-label="الصوت"><svg><use href="#i-sound"/></svg></button>
   </header>
   <div class="bar">
@@ -45,13 +48,17 @@
     <div class="seg" id="segCam" role="group" aria-label="الكاميرا"><button data-v="0">كاميرا أمامية</button><button data-v="1">كاميرا خلفية</button></div>
   </div>
   <p id="turn">لف الموبايل بالعرض عشان الصورة تملا الشاشة الكبيرة.</p>
-  <button id="partyBtn"><b>سهرة ألعاب</b><span>٤ ألعاب عشوائية ورا بعض، ومين يكسب في الآخر؟</span></button>
+  <div class="top">
+    <button id="dailyBtn"><b>تحدي النهارده</b><span></span><i id="flame" hidden><svg><use href="#i-flame"/></svg><b></b></i></button>
+    <button id="partyBtn"><b>سهرة ألعاب</b><span>٤ ألعاب ورا بعض، كل واحدة حركة مختلفة</span></button>
+  </div>
+  <div class="seg" id="kinds" role="group" aria-label="نوع اللعبة"></div>
   <div class="grid" id="grid"></div>
   <p class="foot">صورة الكاميرا بتتعالج على جهازك بس، ومش بتتسجّل ولا بتتبعت.</p>
 </main>
 
 <div class="veil" id="veil"><section class="sheet" id="sheet" role="dialog" aria-modal="true"></section></div>
-<div class="cur" id="cur"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="26"/></svg></div>
+<div class="cur" id="cur"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="25"/><circle class="go" cx="30" cy="30" r="25"/></svg></div>
 <noscript>اللعبة محتاجة JavaScript.</noscript>
 <script type="module" src="js/main.js"></script>
 </body>
