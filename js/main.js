@@ -2,7 +2,6 @@ import * as S from "./stage.js";
 import { T } from "./tracker.js";
 import { A } from "./audio.js";
 import { GAMES } from "./games.js";
-import * as H from "./hands.js";
 
 const $ = q => document.querySelector(q), ar = n => Math.round(n).toLocaleString("ar-EG", { useGrouping: false }), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mins = s => `${ar(Math.floor(s / 60))}:${Math.floor(s % 60) < 10 ? "٠" : ""}${ar(Math.floor(s % 60))}`;
@@ -38,19 +37,19 @@ $("#nextBtn").onclick = () => flip(1); $("#prevBtn").onclick = () => flip(-1);
 function stopClick(e) { e.stopPropagation(); e.preventDefault(); }
 function buildMenu() {
   for (const g of GAMES) if (!arts[g.id]) { arts[g.id] = document.createElement("canvas"); S.snapshot(g.art(), arts[g.id]); }
-  shelf(); S.resize(); H.settle();
+  shelf(); S.resize();
   const all = GAMES.reduce((s, g) => s + rec(g.id).stars, 0), D = daily(), left = D.list.length - D.done.filter(Boolean).length;
   $("#total").textContent = `${ar(all)} / ${ar(GAMES.length * 3)}`; $("#rank").textContent = RANKS.filter(r => all >= r[0]).at(-1)[1];
   $("#dailyBtn span").textContent = left ? `${left === 3 ? "٣ مهمات جديدة" : left === 2 ? "فاضل مهمتين" : "فاضل مهمة واحدة"}` : "خلّصته! تعالى بكرة على مهمات جديدة";
   $("#dailyBtn").classList.toggle("done", !left); $("#flame").hidden = !D.streak; $("#flame b").textContent = ar(D.streak);
 }
 function seg(el, val, on) { const f = v => el.querySelectorAll("button").forEach(b => { const s = b.dataset.v === String(v); b.classList.toggle("sel", s); b.setAttribute("aria-pressed", s); }); f(val); el.onclick = e => { const b = e.target.closest("button"); if (b) { f(b.dataset.v); on(isNaN(b.dataset.v) ? b.dataset.v : +b.dataset.v); } }; }
-seg($("#segPlayers"), st.players, v => { store.set("players", st.players = v); if (handsFree()) T.setPlayers(v); });
+seg($("#segPlayers"), st.players, v => store.set("players", st.players = v));
 seg($("#segWorld"), st.world, v => store.set("world", st.world = v));
 $("#kinds").innerHTML = KINDS.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join(""); seg($("#kinds"), st.kind, v => { st.kind = v; st.page = 0; shelf(); });
-const camUI = () => seg($("#segCam"), st.cam, v => { store.set("cam", st.cam = v); if (live() || opening) handsOn(); }); camUI();
+const camUI = () => seg($("#segCam"), st.cam, v => store.set("cam", st.cam = v)); camUI();
 const muteUI = () => { $("#muteBtn").classList.toggle("mute", A.muted); $("#muteBtn use").setAttribute("href", A.muted ? "#i-mute" : "#i-sound"); }; muteUI();
-addEventListener("pointerdown", () => { A.unlock(); awake = 120; if (st.phase === "menu") A.play(); }); // browsers only allow sound after a touch
+addEventListener("pointerdown", () => { A.unlock(); if (st.phase === "menu") A.play(); }); // browsers only allow sound after a touch
 $("#muteBtn").onclick = () => { A.unlock(); A.setMuted(!A.muted); muteUI(); };
 const playable = g => T.mode === "none" || T.mode === "pose" || !g.needsBody || (g.needsBody === "touch" && T.mode === "pointer"); // "touch": the body or a finger will do, plain motion won't
 const mixed = a => a.map(g => [Math.random(), g]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
@@ -87,10 +86,10 @@ function taskDone(i) {
 function sheet(html, acts = {}) {
   $("#sheet").innerHTML = html; const row = document.createElement("div"), bs = $("#sheet").querySelectorAll(".act");
   if (bs.length) { row.className = "acts"; bs[0].before(row); row.append(...bs); } // side by side when the phone is on its side
-  $("#veil").classList.add("show"); H.settle(st.phase === "end" ? 1.4 : .5);
+  $("#veil").classList.add("show");
   $("#sheet").querySelectorAll("[data-act]").forEach(b => b.onclick = () => acts[b.dataset.act]());
 }
-const closeSheet = () => { $("#veil").classList.remove("show"); H.settle(); };
+const closeSheet = () => $("#veil").classList.remove("show");
 const act = (id, label, two) => `<button class="act${two ? " two" : ""}" data-act="${id}"><span>${label}</span></button>`;
 
 function intro(g) {
@@ -121,47 +120,32 @@ $("#fullBtn").onclick = async () => {
   A.unlock(); if (filled()) return (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (fill && await goWide(true)) return;
   sheet(`<h2>املا الشاشة</h2>${fill ? "<p>المتصفح ده مش بيسمح بملء الشاشة. افتح اللينك في كروم.</p>" : "<p>الآيفون بيملا الشاشة لما تفتح اللعبة من أيقونة:</p><ul><li>في سفاري، دوس زرار المشاركة</li><li>اختار «إضافة إلى الشاشة الرئيسية»</li><li>افتح اللعبة من الأيقونة الجديدة</li></ul>"}${act("back", "تمام")}`, { back: closeSheet });
 };
-let opening = null; // the camera and the model are brought up once, whoever asks first
-function bringUp() {
-  return opening ??= (async () => {
-    do await T.startCamera($("#cam"), CAMS[st.cam]); while (T.facing !== CAMS[st.cam]);
-    if (T.mode === "none" || T.mode === "pointer") { try { await T.loadModel(); T.mode = "pose"; } catch (e) { console.warn(e); T.mode = "motion"; } }
-  })().finally(() => { opening = null; });
-}
 async function openTracking() {
-  if (T.inject || T.mode === "pointer" || (T.mode !== "none" && live() && T.facing === CAMS[st.cam])) return;
+  const facing = CAMS[st.cam];
+  if (T.inject || T.mode === "pointer" || (T.mode !== "none" && live() && T.facing === facing)) return;
   sheet(`<div class="spin"></div><h2>بنجهّز الكاميرا</h2><p>وافق على إذن الكاميرا لو ظهرلك. أول مرة بتاخد شوية ثواني.</p>`);
-  try { await bringUp(); }
+  try { await T.startCamera($("#cam"), facing); }
   catch (e) {
     console.warn(e);
     await new Promise((ok, no) => sheet(`<h2>الكاميرا مش شغالة</h2><p>اسمح بالكاميرا من إعدادات المتصفح للموقع ده، وافتح اللعبة من رابط https.</p>${act("retry", "جرّب تاني")}${act("touch", "العب باللمس", true)}${act("back", "رجوع", true)}`, {
       retry: () => openTracking().then(ok, no), touch: () => { T.mode = "pointer"; ok(); }, back: () => no("menu") }));
+    return;
   }
+  if (T.mode !== "none") return;
+  try { await T.loadModel(); T.mode = "pose"; } catch (e) { console.warn(e); T.mode = "motion"; }
 }
 
-// ---------- the menu by hand: the camera can be on from the start, with a small mirror that shows what it sees ----------
-let handErr = "";
-async function handsOn() {
-  handErr = ""; store.set("hands", 1); mirrorUI();
-  try { await bringUp(); awake = 120; if (st.phase === "menu" && !$("#veil").classList.contains("show")) await T.setPlayers(st.players); }
-  catch (e) { console.warn(e); if (live()) { store.set("cam", st.cam = CAMS.indexOf(T.facing)); camUI(); } handErr = live() ? "الكاميرا التانية مش راضية تفتح." : "الكاميرا مش راضية تفتح. اسمح بيها من إعدادات المتصفح للموقع ده."; }
-  mirrorUI();
+let lock = null, lit = false; // keep the phone's screen on while people play
+async function light(on) {
+  lit = on; if (on && (!lock || lock.released)) lock = await navigator.wakeLock?.request("screen").catch(() => null);
+  if (!lit) { lock?.release().catch(() => {}); lock = null; }
 }
-$("#handBtn").onclick = () => { A.unlock(); goWide(); handsOn(); };
-$("#offBtn").onclick = () => { store.set("hands", 0); T.stopCamera(); H.hide(); light(false); mirrorUI(); };
-function mirrorUI() {
-  const on = handsFree(), b = T.bodies.find(b => b.present), text = opening ? "بنجهّز الكاميرا، ثواني." : handErr ? handErr : T.mode === "motion" && live() ? "الجهاز ده ما بيعرفش يتابع الإيد. اختار باللمس." : !on ? "الصورة بتفضل على جهازك ومش بتتبعت." : !b ? "مش شايفك. اقف قدّام الكاميرا." : b.scale > 3.4 ? "ارجع لورا شوية." : H.raised() ? "ودّي الدايرة على اللي عايزه وثبّت إيدك." : navigator.userActivation && !navigator.userActivation.hasBeenActive ? "ارفع إيدك. والمس الموبايل مرة عشان الصوت." : "ارفع إيدك جنب كتفك.";
-  const m = $("#mirror"), mode = on ? "on" : opening ? "wait" : "off"; if (m.dataset.on !== mode) m.dataset.on = mode; if ($("#far").textContent !== text) $("#far").textContent = text;
-}
-const light = on => { // keep the phone's screen on
-  if (light.want === on && (light.lock || !on)) return; light.want = on; if (!on) { light.lock?.release().catch(() => {}); light.lock = null; return; }
-  if (light.busy || document.hidden || !navigator.wakeLock) return; light.busy = true;
-  navigator.wakeLock.request("screen").then(l => { light.lock = l; l.onrelease = () => { if (light.lock === l) light.lock = null; }; if (!light.want) light(false); }, () => {}).finally(() => { setTimeout(() => { light.busy = false; }, 3000); });
-};
+let idle = 0; // two quiet minutes in the menu: the camera goes off and the phone may sleep
+const settle = () => { clearTimeout(idle); idle = setTimeout(() => { if (live()) T.stopCamera(); light(false); }, 120000); };
 const HEARTS = n => Array.from({ length: n }, () => icon("heart", 1)).join("");
 async function start(g) {
   goWide();
-  A.unlock(); light(true);
+  A.unlock(); light(true); clearTimeout(idle);
   try { await openTracking(); } catch { return toMenu(); }
   if (!playable(g)) return sheet(`<h2>${g.title}</h2><p>اللعبة دي محتاجة الكاميرا تشوف جسمك. اختار لعبة تانية أو شغّل الكاميرا.</p>${act("cam", "شغّل الكاميرا")}${act("back", "القائمة", true)}`, { cam: () => { T.mode = "none"; start(g); }, back: toMenu });
   const n = st.task ? 1 : st.players, k = st.task;
@@ -243,14 +227,14 @@ function finish(out) { // out = the player who ran out of hearts
   next ||= task ? "" : P && !last ? act("next", `اللي بعدها: ${P.list[P.i].title}`) : act("again", P ? "سهرة تانية" : "العب تاني");
   setTimeout(() => {
     if (st.phase !== "end") return;
-    sheet(h + next + act("back", "القائمة", true) + (T.mode === "pose" ? `<p class="hint">من مكانك: ثبّت إيدك على الزرار ثانية.</p>` : ""), {
+    sheet(h + next + act("back", "القائمة", true), {
       next: () => start(P.list[P.i]), again: () => P ? $("#partyBtn").onclick() : start(g), back: toMenu,
       task: () => { const D = daily(), i = D.done.findIndex(x => !x); if (i < 0) return toMenu(); st.task = { ...D.list[i], i }; start(st.task.g); } });
   }, 900);
 }
-function toMenu() { closeSheet(); if (st.phase !== "end") A.stop(); A.play(); S.clear(); clearFx(); st.game = null; st.party = st.task = null; T.learning = false; awake = 120; setPhase("menu"); buildMenu(); }
+function toMenu() { closeSheet(); if (st.phase !== "end") A.stop(); A.play(); S.clear(); clearFx(); st.game = null; st.party = st.task = null; T.learning = false; setPhase("menu"); buildMenu(); settle(); }
 function pause() {
-  if (!["play", "count", "ready"].includes(st.phase)) return; setPhase("pause"); awake = 120; A.suspend(true);
+  if (!["play", "count", "ready"].includes(st.phase)) return; setPhase("pause"); A.suspend(true);
   const camBtn = () => T.mode === "pointer" ? "" : act("cam", st.cam ? "حوّل للكاميرا الأمامية" : "حوّل للكاميرا الخلفية", true);
   sheet(`<h2>استراحة</h2><p id="camMsg"></p>${act("go", "كمّل")}${camBtn()}${act("back", "القائمة", true)}`, { cam: async () => {
     const b = $("[data-act=cam]"), go = $("[data-act=go]"), to = 1 - st.cam; b.disabled = go.disabled = true; $("#camMsg").textContent = "بنبدّل الكاميرا";
@@ -259,9 +243,7 @@ function pause() {
     b.disabled = go.disabled = false; b.firstChild.textContent = st.cam ? "حوّل للكاميرا الأمامية" : "حوّل للكاميرا الخلفية";
   }, go: async () => { A.suspend(false); closeSheet(); try { await openTracking(); } catch { return toMenu(); } closeSheet(); resume(); }, back: () => { A.suspend(false); toMenu(); } });
 }
-$("#pauseBtn").onclick = pause; document.addEventListener("visibilitychange", () => {
-  if (document.hidden) return pause(); awake = 120; if (light.want) light(true); if (st.phase === "menu" && T.mode === "pose" && !T.inject && !live() && store.get("hands", 1)) handsOn(); // some phones shut the camera when the page is left
-});
+$("#pauseBtn").onclick = pause; document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); else if (lit) light(true); });
 
 // ---------- text effects ----------
 function floatText(s, x, y, color = "#fff", cls = "") {
@@ -271,24 +253,14 @@ function floatText(s, x, y, color = "#fff", cls = "") {
 function banner(a, b = "", d = 1.6) { if (st.phase === "play") st.ban = { say: [a, b, d], t: st.X.t }; const n = $("#banner"); n.children[0].textContent = a; n.children[1].textContent = b; n.style.setProperty("--d", d + "s"); n.classList.remove("go"); void n.offsetWidth; n.style.animation = d > 99 ? "none" : ""; n.style.opacity = d > 99 ? 1 : ""; if (d <= 99) n.classList.add("go"); }
 function clearFx() { $("#fx").innerHTML = ""; const n = $("#banner"); n.classList.remove("go"); n.style.opacity = ""; n.style.animation = ""; }
 
-// ---------- choose from across the room ----------
-let awake = 120, owed = 0, drawn = 0; // awake: seconds the menu keeps a close watch after the last hand or touch; then it only peeks a few times a second
-const handsFree = () => T.mode === "pose" && !!(T.inject || live());
-const hover = dt => H.choose(dt, $("#veil").classList.contains("show") ? $("#sheet") : $("#menu"), el => { A.sfx("good"); el.click(); }, wide.matches || $("#veil").classList.contains("show") ? null : $("#menu"));
-function watch(dt, now) {
-  if (st.phase === "menu") mirrorUI(); if (!handsFree()) return; owed += dt; awake -= dt * (T.bodies.some(b => b.present) ? .2 : 1); light(awake > 0);
-  if (awake < 0 && owed < .3) return; T.update(owed, now); if (hover(owed)) awake = 120; owed = 0;
-  if (st.phase === "menu" && now - drawn > 45) { drawn = now; H.mirror($("#me"), T.video); }
-}
-
 // ---------- loop ----------
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame); const raw = now - last; const dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now;
   A.pump();
-  if (st.phase === "menu") return watch(dt, now);
+  if (st.phase === "menu") return;
   if (st.phase === "play") { S.tune(raw); if (T.mode === "pose" && !T.touched() && T.bodies.slice(0, st.X.players).every(b => b.lost > 2)) resume(); } // nobody in the picture: the game waits for them
-  if (st.phase === "pause") watch(dt, now); else T.update(dt, now);
+  if (st.phase !== "pause") T.update(dt, now);
   if (st.phase === "ready") ready(dt); else if (st.phase === "count") count(dt);
   else if (st.phase === "play" && (st.hold -= dt) <= 0) {
     const X = st.X, g = (X.slowT -= dt) > 0 ? dt * .45 : dt, was = X.t; X.t += g; st.game.update(g); if (st.task?.pts && X.scores[0] >= st.task.pts) finish(); // the mission is done the moment its points are in
@@ -301,11 +273,8 @@ function frame(now) {
         if (st.task?.secs && X.t >= st.task.secs) finish();
       }
     }
-  } else if (st.phase === "end" && $("#veil").classList.contains("show")) hover(dt);
+  }
   S.drawPlayers(T, dt, st.phase !== "pause", st.world); S.render(dt, A.beat());
 }
 if (new URLSearchParams(location.search).has("debug")) window.__f = { st, T, A, S, GAMES, start, finish, toMenu, frame, daily };
-document.fonts.load("40px Lalezar", "١").catch(() => {}).finally(async () => {
-  buildMenu(); requestAnimationFrame(frame); mirrorUI(); // people who already allowed the camera don't have to touch the phone again
-  if (store.get("hands", 1) && (await navigator.permissions?.query({ name: "camera" }).catch(() => null))?.state === "granted" && st.phase === "menu" && T.mode === "none") handsOn();
-});
+document.fonts.load("40px Lalezar", "١").catch(() => {}).finally(() => { buildMenu(); requestAnimationFrame(frame); });

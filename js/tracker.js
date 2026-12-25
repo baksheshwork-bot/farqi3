@@ -129,9 +129,10 @@ export const T = {
   },
 
   // video-normalised landmark -> mirrored, cover-fitted world position
-  toWorld(nx, ny) { const [cw, ch] = this.span(); return [(.5 - nx) * cw, (.5 - ny) * ch]; },
-  span() { // how big the whole camera picture is in world units
-    const { w, h } = this.view, va = (this.video?.videoWidth || 4) / (this.video?.videoHeight || 3); return va > w / h ? [h * va, h] : [w, w / va];
+  toWorld(nx, ny) {
+    const { w, h } = this.view, va = (this.video?.videoWidth || 4) / (this.video?.videoHeight || 3), a = w / h;
+    const cw = va > a ? h * va : w, ch = va > a ? h : w / va;
+    return [(.5 - nx) * cw, (.5 - ny) * ch];
   },
 
   // Who is who. Players keep their identity when they lean across each other, and only trade places if they really swapped sides.
