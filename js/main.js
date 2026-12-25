@@ -106,10 +106,21 @@ function intro(g) {
 // ---------- starting ----------
 const CAMS = ["user", "environment"], live = () => T.video?.srcObject?.getVideoTracks().some(t => t.readyState === "live");
 // Phones: fill the screen and hold it sideways, so a cast fills the TV. iPhones ignore the lock; the menu asks to turn the phone.
-async function goWide() {
-  if (!matchMedia("(pointer: coarse)").matches) return;
-  try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: "hide" }); await screen.orientation.lock("landscape"); } catch { /* not supported here */ }
+const root = document.documentElement, filled = () => document.fullscreenElement || document.webkitFullscreenElement, fill = root.requestFullscreen || root.webkitRequestFullscreen, asApp = navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+async function goWide(asked) {
+  if (!asked && !matchMedia("(pointer: coarse)").matches) return;
+  try { if (!filled()) await fill.call(root, { navigationUI: "hide" }); } catch { return false; } // no fullscreen here, or nobody touched the phone
+  try { await screen.orientation.lock("landscape"); } catch { /* not supported here */ } return true;
 }
+function fillUI() {
+  const on = !!filled(); document.body.classList.toggle("filled", on || !fill || asApp); $("#fullBtn").hidden = asApp; $("#fullBtn").setAttribute("aria-label", on ? "ارجع للشاشة العادية" : "املا الشاشة"); $("#fullBtn use").setAttribute("href", on ? "#i-shrink" : "#i-full");
+}
+for (const e of ["fullscreenchange", "webkitfullscreenchange"]) document.addEventListener(e, fillUI); fillUI();
+$("#fillBtn").onclick = () => goWide(true);
+$("#fullBtn").onclick = async () => {
+  A.unlock(); if (filled()) return (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (fill && await goWide(true)) return;
+  sheet(`<h2>املا الشاشة</h2>${fill ? "<p>المتصفح ده مش بيسمح بملء الشاشة. افتح اللينك في كروم.</p>" : "<p>الآيفون بيملا الشاشة لما تفتح اللعبة من أيقونة:</p><ul><li>في سفاري، دوس زرار المشاركة</li><li>اختار «إضافة إلى الشاشة الرئيسية»</li><li>افتح اللعبة من الأيقونة الجديدة</li></ul>"}${act("back", "تمام")}`, { back: closeSheet });
+};
 let opening = null; // the camera and the model are brought up once, whoever asks first
 function bringUp() {
   return opening ??= (async () => {
