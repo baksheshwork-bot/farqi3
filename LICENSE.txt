@@ -1,0 +1,21 @@
+فَرْقِع! مكتبة ألعاب الحركة
+© ٢٠٢٦ Ayman Bakshesh
+https://bakshesh.framer.website/
+
+جميع الحقوق محفوظة.
+
+مسموح لأي حد يلعب اللعبة من موقعها ويشارك اللينك بتاعها.
+مش مسموح من غير إذن مكتوب من صاحبها: نسخ الكود أو الرسومات أو الأصوات، أو تعديلها، أو إعادة نشرها، أو بيعها، أو استخدامها في عمل تاني.
+
+المكتبات والخطوط اللي اللعبة بتستخدمها ملك أصحابها وليها تراخيصها: three.js (MIT)، وMediaPipe (Apache 2.0)، وخطوط Lalezar وBaloo Bhaijaan 2 (SIL Open Font License).
+
+----------------------------------------------------------------
+
+Farqi3 (فَرْقِع!), a motion game library
+Copyright (c) 2026 Ayman Bakshesh. All rights reserved.
+https://bakshesh.framer.website/
+
+You may play the game on its website and share the link to it.
+Without written permission from the owner you may not copy, modify, republish, sell or reuse the code, graphics or sounds.
+
+Third-party libraries and fonts belong to their owners and keep their own licenses: three.js (MIT), MediaPipe (Apache 2.0), Lalezar and Baloo Bhaijaan 2 (SIL Open Font License).
