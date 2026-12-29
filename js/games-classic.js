@@ -337,10 +337,15 @@ const balloon = {
 };
 
 // ============ Copy the statue ============
-const POSES = [ // screen-left arm [upper, fore], screen-right arm; degrees, 0 = right, 90 = up
+const POSES = [ // screen-left arm [upper, fore], screen-right arm; degrees, 0 = right, 90 = up. The last item: "duck" = knees bent too, "leg" = one foot off the ground
   ["طيارة", 180, 180, 0, 0], ["عضلات", 180, 90, 0, 90], ["هييييه", 120, 120, 60, 60], ["فزّاعة", 180, -90, 0, -90], ["فرعوني", 180, 90, 0, -90], ["فرعوني بالعكس", 180, -90, 0, 90],
   ["جبل", 215, 215, -35, -35], ["سبع تماثيل", 90, 90, -80, -80], ["سلّم على الناس", 260, 260, 40, 95], ["قلب فوق راسك", 125, 40, 55, 140], ["سوبر", 260, 260, 75, 75], ["ميزان", 150, 150, -30, -30],
-];
+  ["ميزان بالعكس", 210, 210, 30, 30], ["برج القاهرة", 100, 82, 80, 98], ["نخلة", 122, 205, 58, -25], ["الساعة تلاتة", 92, 92, 0, 0], ["الساعة تسعة", 180, 180, 88, 88], ["برّاد شاي", 212, 322, 15, 68],
+  ["المفكّر", 262, 262, -62, 128], ["تمام يا فندم", 262, 262, 8, 142], ["رامي السهم", 180, 180, 0, 172], ["رامي السهم بالعكس", 180, 8, 0, 0], ["بطريق", 250, 192, -70, -12], ["فراشة", 142, 222, 38, -42],
+  ["كابتن", 212, 322, -32, 218], ["قرد", 140, 38, -32, 218], ["زرافة", 92, 92, -32, 218], ["روبوت", 262, 180, -82, 0], ["روبوت بيسلّم", 262, 180, 0, 90], ["جناح واحد", 180, 180, -80, -80],
+  ["تنين", 180, 132, 0, 48], ["ديك", 235, 150, -55, 30], ["عقرب الساعة", 135, 135, -45, -45], ["نسر", 160, 230, 20, -50], ["شمسية", 100, 180, 80, 0], ["مايسترو", 150, 60, 30, 120],
+  ["فارس", 180, 180, 0, 0, "duck"], ["سومو", 212, 322, -32, 218, "duck"], ["بطة", 235, 195, -55, -15, "duck"], ["أبو قردان", 100, 82, 80, 98, "leg"], ["بهلوان", 180, 180, 0, 0, "leg"], ["فلامنجو", 262, 262, 75, 75, "leg"],
+], EXTRA = { duck: ["وانزل على ركبك", b => b.drop > .3], leg: ["وعلى رجل واحدة", b => Math.abs(b.j[27].y - b.j[28].y) > b.scale * .26] };
 const limb = c => mesh(G.cap, c);
 const poses = {
   id: "poses", kind: "calm", title: "قلّد التمثال", color: "#c4611a", style: 7, time: 60, needsBody: true, stars: [150, 320, 480], music: { song: "poses" },
@@ -350,10 +355,11 @@ const poses = {
     for (const s of [-1, 1]) g.add(at(limb(blue), s * .47, .62, .12, .26, .4, .24, s * .12), at(limb(m), s * .92, .28, 0, .32, .42, .32, Math.PI / 2), at(limb(m), s * 1.3, .72, 0, .3, .42, .3), at(mesh(G.dot, m), s * 1.3, 1.24, 0, .2, .2, .2), at(mesh(G.dot, dark), s * .17, 1.1, .5, .075, .055, .05), at(limb(m), s * .26, -1.18, 0, .32, .3, .32), at(mesh(G.cyl, m), s * .47, .5 - s * 0, .13, .15, .07, .14));
     return put(g, 0, -.12, 0, .95); },
   create(X) {
-    const { A } = X, S = each(X.players, p => { const g = new THREE.Group(), L = each(4, () => { const m = mesh(G.cyl, new THREE.MeshStandardMaterial({ color: "#fff4dc", transparent: true, opacity: .75, roughness: .3 })), k = mesh(G.sphere, m.material); g.add(m, k); return { m, k, ok: 0 }; }), ring = mesh(new THREE.TorusGeometry(1, .08, 14, 96, .001), flat("#9dff8a")); g.add(ring); X.add(g); return { p, g, L, ring, hold: 0, t: 0, wait: .2, cur: null, run: 0, n: 0, mode: "copy", left: 0 }; });
+    const { A } = X, S = each(X.players, p => { const g = new THREE.Group(), L = each(4, () => { const m = mesh(G.cyl, new THREE.MeshStandardMaterial({ color: "#fff4dc", transparent: true, opacity: .75, roughness: .3 })), k = mesh(G.sphere, m.material); g.add(m, k); return { m, k, ok: 0 }; }), ring = mesh(new THREE.TorusGeometry(1, .08, 14, 96, .001), flat("#9dff8a")); g.add(ring); X.add(g); return { p, g, L, ring, hold: 0, t: 0, wait: .2, cur: null, run: 0, n: 0, mode: "copy", left: 0, seen: [] }; });
     const next = s => {
       if (s.left > 0) s.left--; else { s.n++; s.mode = s.n > 3 && s.n % 4 === 0 ? "mem" : s.n > 4 && s.n % 5 === 0 ? "row" : "copy"; s.left = s.mode === "row" ? 2 : 0; if (s.mode === "row") X.float("تلاتة ورا بعض!", X.lane(s.p).cx, 1, "#9dff8a"); if (s.mode === "mem") X.float("احفظها! ×٢", X.lane(s.p).cx, 1, "#9dff8a"); }
-      s.cur = pick(POSES.filter(q => q !== s.cur)); s.t = s.hold = 0; X.say(s.p, s.cur[0], true);
+      const b = X.T.bodies[s.p], legs = b.present && b.j[27].v > .5 && b.j[28].v > .5, free = q => !s.seen.includes(q) && (!q[5] || (s.n > 2 && s.mode === "copy" && (q[5] !== "leg" || legs))); // a statue comes back only after most of the others
+      s.cur = pick(POSES.filter(free)); s.seen.push(s.cur); if (s.seen.length > 24) s.seen.shift(); s.t = s.hold = 0; X.say(s.p, s.cur[0], true); if (s.cur[5]) X.float(EXTRA[s.cur[5]][0], X.lane(s.p).cx, 1, "#9dff8a");
     };
     return { peek: S, update(dt) {
       for (const s of S) {
@@ -366,9 +372,9 @@ const poses = {
           L.m.position.set((o.x + x) / 2, (o.y + y) / 2, .2); L.m.scale.set(b.scale * .13, len, b.scale * .13); L.m.rotation.z = ang - Math.PI / 2; put(L.k, x, y, .2, b.scale * .16);
           L.m.material.color.set(overCam.value ? "#ff7a2e" : "#fff4dc").lerp(new THREE.Color("#3dff6e"), L.ok); L.m.material.emissive.set("#19c24a").multiplyScalar(L.ok * .7); L.m.material.opacity = gone ? L.ok * .9 : (.6 + .3 * L.ok) * (mem ? clamp((seen - s.t) * 4, 0, 1) : 1);
         });
-        if (mem && !gone) all = false; s.hold = all ? s.hold + dt : Math.max(0, s.hold - dt * 2); const lim = ([9, 7, 5.5][X.d] * (X.endless ? .8 : 1) + (mem ? seen : 0)) * (row ? .7 : 1) / Math.max(1, .75 + X.prog * (X.endless ? .9 : .4));
+        const more = EXTRA[s.cur[5]], full = all; if (more && !more[1](b)) all = false; if (mem && !gone) all = false; s.hold = all ? s.hold + dt : Math.max(0, s.hold - dt * 2); const lim = ([9, 7, 5.5][X.d] * (X.endless ? .8 : 1) + (mem ? seen : 0)) * (row ? .7 : 1) / Math.max(1, .75 + X.prog * (X.endless ? .9 : .4));
         const f = s.hold / need; if (Math.floor(f * 12) !== s.f) { s.f = Math.floor(f * 12); s.ring.geometry.dispose(); s.ring.geometry = new THREE.TorusGeometry(1, .08, 14, 96, Math.max(.001, Math.min(1, f) * 6.283)); } put(s.ring, b.head.x, b.head.y, .3, b.scale * .62);
-        X.meter(s.p, 1 - s.t / lim, mem ? gone ? "من الذاكرة" : "احفظها" : "الوقت", s.t / lim > .7);
+        X.meter(s.p, 1 - s.t / lim, mem ? gone ? "من الذاكرة" : "احفظها" : more && full && !all ? more[0] : "الوقت", s.t / lim > .7);
         if (s.hold > need) {
           s.run++; const quick = s.t - (mem ? seen : 0), pts = (Math.max(3, Math.round(10 - quick * 1.3)) + Math.min(5, s.run - 1)) * (mem ? 2 : 1); X.score(s.p, pts, b.head.x, b.head.y + b.scale, { color: "#9dff8a", label: mem ? "ذاكرة حديد! " : "تمام ", quiet: true }); A.sfx("gold"); b.hands.forEach(h => burst(h.x, h.y, "#9dff8a", 24)); s.wait = row && s.left ? .12 : .55;
           if (row && !s.left) { X.score(s.p, 8, b.head.x, b.head.y, { color: "#ffc53d", label: "التلاتة! ", quiet: true }); A.sfx("cheer"); }

@@ -129,7 +129,7 @@ header p { grid-row: 2; grid-column: 1 / -1; font-size: 18px; }
   .veil { padding: 6px; } .sheet { width: min(760px, 100%); padding: 10px 20px 12px; border-radius: 20px; } .sheet h2 { font-size: 27px; } .sheet ul { margin: 2px 0 6px; gap: 1px; } .sheet li, .sheet p { font-size: 15px; line-height: 1.35; margin-block: 0; }
   .sheet .seg button { padding: 5px 8px; } .sheet .stars { margin: 0; } .sheet .stars svg { width: 34px; height: 34px; } .sheet .big { font-size: 46px; margin: 0; } .acts .act { padding: 9px 8px; margin-top: 6px; font-size: 24px; }
 }
-@media (max-width: 480px) { header { gap: 0 7px; } .total { padding: 10px 12px; } }
+@media (max-width: 480px) { header { gap: 0 7px; position: relative; } .total { padding: 10px 12px; } #rank { position: absolute; left: 6px; bottom: 0; white-space: nowrap; } }
 
 /* ---------- sideways: the whole menu on one screen, sized to be read from across the room on a cast ---------- */
 @media (min-aspect-ratio: 5/4) {

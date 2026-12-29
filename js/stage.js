@@ -87,6 +87,20 @@ void main(){
   } else if(st==13){ // the koshary shop
     vec2 g=vec2(q.x*9.,v.y*9.);c=mix(vec3(.93,.88,.76),vec3(.78,.14,.13),ck(g,vec2(9.*P)));vec2 f=abs(fract(g)-.5);c*=.90+.10*ss(.495,.45,max(f.x,f.y));c+=.05*ss(.35,.0,length(fract(g)-vec2(.3,.7)));
     c=mix(c,vec3(.86,.60,.24)*(.78+.24*n(vec2(q.x*4.,v.y*70.))),up(0.,.20-v.y,P));c=mix(c,vec3(.30,.13,.07),bx(v.y,.194,.206,P));c*=.55+.4*ss(.9,.1,length(q-vec2(0.,.1)));
+  } else if(st==14){ // the pyramids by day
+    float hz=.33;c=mix(vec3(1.,.87,.64),vec3(.34,.64,.90),ss(hz,1.,v.y));vec2 o=q-vec2(-.31*asp,.33);c+=vec3(1.,.9,.6)*.010/(dot(o,o)+.010);c=mix(c,vec3(1.),ss(.55,.8,fbm(q*vec2(1.6,5.)+vec2(t*.012,0.)))*.55*step(hz,v.y));
+    for(int i=0;i<3;i++){float k=float(i),X=q.x-(k==0.?.33:k==1.?.02:-.20)*asp,z=k==0.?.36:k==1.?.27:.15,e=hz-.02+z-abs(X)*.80-v.y,l=step(0.,X-z*.10+ (v.y-hz)*.08);vec3 w=mix(vec3(.96,.76,.44),vec3(.74,.52,.30),l);w*=.93+.07*sq(v.y*62.,62.*P);w=mix(w,vec3(1.,.88,.66),.14*k);c=mix(c,w,up(0.,e,P*1.3)*step(hz-.05,v.y));}
+    for(int i=0;i<3;i++){float k=float(i),y=hz-k*.10+.022*sin(q.x*(4.+k*1.7)+k*2.4)+.010*sin(q.x*11.+k),e=y-v.y;c=mix(c,mix(vec3(.95,.76,.47),vec3(.80,.56,.30),k*.5)*(1.+.22*ss(.04,.0,e))*(.97+.03*sq(v.y*90.+q.x*6.+n(q*9.),90.*P)),up(0.,e,P*1.3));}
+  } else if(st==15){ // a sports hall: beams of light, people in the dark, a pale floor
+    float hz=.30;c=mix(vec3(.16,.05,.12),vec3(.04,.04,.11),ss(hz,.9,v.y));for(int i=0;i<5;i++){float k=float(i)-2.;vec2 o=vec2(q.x-k*.24*asp,1.02-v.y-.0);float a1=abs(o.x+k*.10*o.y*2.)/(o.y*.32+.02);c+=mix(vec3(1.,.86,.62),vec3(.62,.80,1.),step(.5,fract(k*.5)))*.20*ss(1.,.0,a1)*ss(1.,.1,o.y);}
+    if(v.y>hz){vec2 g=vec2(q.x*30.+.5*floor(v.y*26.),v.y*26.),id=floor(g);c+=vec3(1.,.75,.5)*step(.93,h(id))*step(v.y,.62)*ss(.30,.0,length(fract(g)-.5))*(.35+.65*step(.6,h(id+floor(t*2.))));}
+    else{float d=hz-v.y+.02,z=.12/d;c=mix(vec3(.80,.62,.40),vec3(.70,.52,.32),sq(q.x*z*7.,z*7.*P))*(.45+1.5*(hz-v.y));float x=length(vec2(q.x*.55,(v.y-.09)*2.2));c=mix(c,vec3(.95,.92,.86),up(0.,.006-abs(x-.22),P*1.6)*.8);}
+  } else if(st==16){ // inside a temple, torches on the walls
+    float hz=.20;c=vec3(.62,.42,.24)*(.80+.25*fbm(q*6.));vec2 g=vec2(q.x*3.4+.5*mod(floor(v.y*7.),2.),v.y*7.),f=min(fract(g),1.-fract(g));c*=.80+.20*min(ss(.0,.03+3.*P,f.x),ss(.0,.05+7.*P,f.y));
+    c=mix(c,mix(vec3(.12,.34,.50),vec3(.80,.52,.16),sq(q.x*9.,9.*P)),bx(v.y,.86,.90,P));c=mix(c,vec3(.86,.62,.20),bx(v.y,.850,.858,P)+bx(v.y,.902,.910,P));
+    float w=.30,x=fract(q.x/w+.5)-.5,col=up(0.,.19-abs(x)-.03*ss(.7,.85,v.y)*-1.,P/w);c=mix(c,vec3(.78,.56,.34)*(1.15-2.*abs(x))*(1.+.07*sq(x*22.,22.*P/w)),col*step(hz,v.y)*step(v.y,.85));c=mix(c,vec3(.70,.24,.14),col*(bx(v.y,.60,.615,P)+bx(v.y,.63,.638,P)));
+    if(v.y<hz){float d=hz-v.y+.02,z=.12/d;c=mix(vec3(.46,.31,.18),vec3(.38,.25,.14),ck(vec2(q.x*z*3.,z*3.),vec2(z*3.,z/d*3.)*P*1.6));}
+    for(int i=0;i<2;i++){vec2 o=q-vec2((float(i)-.5)*.62*asp,.16);c+=vec3(1.,.55,.16)*(.016+.004*n(vec2(t*6.,float(i))))/(dot(o,o)+.035);}c*=.42+.45*ss(1.,.1,length(q));
   } else { // sky
     c=mix(vec3(.55,.83,.94),vec3(.13,.45,.80),v.y); float f=fbm(q*vec2(2.2,3.6)+vec2(t*.03,0.)); c=mix(c,vec3(1.),ss(.5,.78,f)*.85);
   }

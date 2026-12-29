@@ -10,24 +10,26 @@ const st = { phase: "menu", players: store.get("players", 1), world: store.get("
 const icon = (id, on) => `<svg class="${on ? "on" : ""}"><use href="#i-${id}"/></svg>`, starRow = n => `<div class="stars">${[1, 2, 3].map(i => icon("star", i <= n)).join("")}</div>`;
 const setPhase = p => { st.phase = p; document.body.dataset.phase = p; };
 const rec = id => ({ best: 0, stars: 0, surv: 0, ...store.get("rec-" + id, {}) });
-const KINDS = [["all", "الكل"], ["move", "لياقة"], ["quick", "سرعة"], ["calm", "توازن"], ["brain", "تركيز"]];
-const RANKS = [[0, "مبتدئ"], [6, "لعّيب"], [16, "شاطر"], [30, "معلّم"], [45, "أسطورة الحارة"]];
+const KINDS = [["all", "الكل"], ["new", "جديد"], ["move", "لياقة"], ["quick", "سرعة"], ["calm", "توازن"], ["brain", "تركيز"]];
+const RANKS = [[0, "مبتدئ"], [8, "لعّيب"], [24, "شاطر"], [50, "معلّم"], [85, "أسطورة الحارة"]], MOVES = ["move", "quick", "calm", "brain"];
 
 S.init($("#stage")); S.onSlow(() => T.lighter()); T.view = S.view; T.bindPointer($("#stage"));
 addEventListener("resize", S.resize);
 addEventListener("orientationchange", () => setTimeout(S.resize, 350)); // iOS reports the old size at first
 
 // ---------- menu ----------
-const arts = {}, NEW = ["run", "drum", "bread", "clap", "laser", "koshary", "fly", "rope", "simon", "tray", "tug"]; // marked until they are played once
+const arts = {}, NEW = ["box", "lift", "race", "wall", "flap", "hula", "hoops", "juice", "fire", "stick", "tuktuk", "police", "feteer", "sling", "fish", "lion", "photo", "cups", "scale", "dig"]; // marked until they are played once
+const artOf = g => { const c = arts[g.id] ||= document.createElement("canvas"); if (!c.dataset.ok) { c.dataset.ok = 1; S.snapshot(g.art(), c); S.resize(); } return c; }; // a picture is drawn when its card is first shown
+let later = 0; const draw = () => { clearTimeout(later); if (st.phase !== "menu") return; const g = GAMES.find(g => !arts[g.id]?.dataset.ok); if (g) { artOf(g); later = setTimeout(draw, 30); } }; // the rest one by one, while nobody waits for them
 const wide = matchMedia("(min-aspect-ratio: 5/4)"), PAGE = 6; // sideways the whole menu fits on one screen and the games come in pages; upright it scrolls
 wide.addEventListener("change", () => st.phase === "menu" && buildMenu());
 function shelf() {
-  const grid = $("#grid"), all = GAMES.filter(g => st.kind === "all" || g.kind === st.kind), pages = wide.matches ? Math.ceil(all.length / PAGE) : 1; st.page = (st.page + pages) % pages; grid.innerHTML = "";
+  const grid = $("#grid"), all = GAMES.filter(g => st.kind === "all" || (st.kind === "new" ? NEW.includes(g.id) : g.kind === st.kind)), pages = wide.matches ? Math.ceil(all.length / PAGE) : 1; st.page = (st.page + pages) % pages; grid.innerHTML = "";
   $("#shelf").classList.toggle("one", pages < 2); $("#pageNo").textContent = `${ar(st.page + 1)}/${ar(pages)}`;
   for (const g of wide.matches ? all.slice(st.page * PAGE, st.page * PAGE + PAGE) : all) {
     const r = rec(g.id), b = document.createElement("button"); b.className = "card"; b.dataset.id = g.id; b.style.setProperty("--c", g.color);
     b.innerHTML = `<b>${g.title}</b><span>${g.desc}</span><div class="got">${starRow(r.stars)}${r.surv ? `<em>${icon("heart")}${mins(r.surv)}</em>` : ""}</div>`;
-    if (NEW.includes(g.id) && !r.best && !r.surv) b.insertAdjacentHTML("beforeend", "<i>جديد</i>"); b.prepend(arts[g.id]); b.onclick = () => intro(g); grid.append(b);
+    if (NEW.includes(g.id) && !r.best && !r.surv) b.insertAdjacentHTML("beforeend", "<i>جديد</i>"); b.prepend(wide.matches ? artOf(g) : arts[g.id] ||= document.createElement("canvas")); b.onclick = () => intro(g); grid.append(b);
   }
 }
 const flip = n => { st.page += n; A.sfx("tick"); shelf(); $("#grid").style.setProperty("--from", n > 0 ? "-26px" : "26px"); };
@@ -36,8 +38,7 @@ $("#nextBtn").onclick = () => flip(1); $("#prevBtn").onclick = () => flip(-1);
   addEventListener("pointerup", e => { const d = x === null ? 0 : e.clientX - x; x = null; if (Math.abs(d) > 60 && wide.matches && !$("#shelf").classList.contains("one") && !$("#veil").classList.contains("show")) { flip(d > 0 ? 1 : -1); addEventListener("click", stopClick, { capture: true, once: true }); setTimeout(() => removeEventListener("click", stopClick, true), 60); } }); }
 function stopClick(e) { e.stopPropagation(); e.preventDefault(); }
 function buildMenu() {
-  for (const g of GAMES) if (!arts[g.id]) { arts[g.id] = document.createElement("canvas"); S.snapshot(g.art(), arts[g.id]); }
-  shelf(); S.resize();
+  shelf(); clearTimeout(later); later = setTimeout(draw, 60);
   const all = GAMES.reduce((s, g) => s + rec(g.id).stars, 0), D = daily(), left = D.list.length - D.done.filter(Boolean).length;
   $("#total").textContent = `${ar(all)} / ${ar(GAMES.length * 3)}`; $("#rank").textContent = RANKS.filter(r => all >= r[0]).at(-1)[1];
   $("#dailyBtn span").textContent = left ? `${left === 3 ? "٣ مهمات جديدة" : left === 2 ? "فاضل مهمتين" : "فاضل مهمة واحدة"}` : "خلّصته! تعالى بكرة على مهمات جديدة";
@@ -54,7 +55,7 @@ $("#muteBtn").onclick = () => { A.unlock(); A.setMuted(!A.muted); muteUI(); };
 const playable = g => T.mode === "none" || T.mode === "pose" || !g.needsBody || (g.needsBody === "touch" && T.mode === "pointer"); // "touch": the body or a finger will do, plain motion won't
 const mixed = a => a.map(g => [Math.random(), g]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 $("#partyBtn").onclick = () => { // four games, each asking for a different kind of move
-  const list = mixed(KINDS.slice(1)).map(([k]) => mixed(GAMES.filter(g => g.kind === k && g.time && playable(g)))[0]).filter(Boolean);
+  const list = mixed(MOVES).map(k => mixed(GAMES.filter(g => g.kind === k && g.time && playable(g)))[0]).filter(Boolean);
   st.party = { list, i: 0, wins: [0, 0], stars: 0 }; st.task = null; start(list[0]);
 };
 
@@ -62,7 +63,7 @@ $("#partyBtn").onclick = () => { // four games, each asking for a different kind
 const lives = g => g.lives || 3, days = n => n === 1 ? "يوم واحد" : n === 2 ? "يومين" : `${ar(n)} ${n < 11 ? "أيام" : "يوم"}`; // the quick games give five hearts
 function daily() {
   const d = new Date(), day = d.toLocaleDateString("en-CA"), before = new Date(d - 864e5).toLocaleDateString("en-CA"), s = store.get("daily", {}); let h = 7;
-  for (const c of day) h = (h * 33 + c.charCodeAt(0)) >>> 0; const rnd = () => (h = (h * 1664525 + 1013904223) >>> 0) / 4294967296, ks = KINDS.slice(1).map(k => k[0]);
+  for (const c of day) h = (h * 33 + c.charCodeAt(0)) >>> 0; const rnd = () => (h = (h * 1664525 + 1013904223) >>> 0) / 4294967296, ks = [...MOVES];
   for (let i = 3; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ks[i], ks[j]] = [ks[j], ks[i]]; }
   const list = ks.slice(0, 3).map((k, i) => {
     const c = GAMES.filter(g => g.kind === k && (g.time || i === 1)), g = c[Math.floor(rnd() * c.length)], pts = Math.max(5, Math.round(g.stars[1] * (i ? .42 : .55) / 5) * 5);
@@ -73,7 +74,7 @@ function daily() {
 function dailySheet() {
   const D = daily(), all = D.done.every(Boolean); A.unlock();
   sheet(`<h2>تحدي النهارده</h2><p>${all ? "خلّصت التلاتة! تعالى بكرة على مهمات جديدة." : D.streak ? `شعلتك والعة بقالها ${days(D.streak)}. خلّص التلاتة عشان ما تطفيش.` : "خلّص التلاتة وولّع الشعلة، وارجع كل يوم عشان تكبر."}</p>
-    <div class="tasks">${D.list.map((m, i) => `<button class="task${D.done[i] ? " ok" : ""}" data-act="t${i}"><img alt="" src="${arts[m.g.id].toDataURL()}"><b>${m.g.title}</b><span>${m.text}</span>${icon("check")}</button>`).join("")}</div>${act("back", "رجوع", true)}`,
+    <div class="tasks">${D.list.map((m, i) => `<button class="task${D.done[i] ? " ok" : ""}" data-act="t${i}"><img alt="" src="${artOf(m.g).toDataURL()}"><b>${m.g.title}</b><span>${m.text}</span>${icon("check")}</button>`).join("")}</div>${act("back", "رجوع", true)}`,
     { back: closeSheet, ...Object.fromEntries(D.list.map((m, i) => ["t" + i, () => { st.party = null; st.task = { ...m, i }; start(m.g); }])) });
 }
 $("#dailyBtn").onclick = dailySheet;
@@ -94,7 +95,7 @@ const act = (id, label, two) => `<button class="act${two ? " two" : ""}" data-ac
 
 function intro(g) {
   A.unlock(); const r = rec(g.id);
-  sheet(`<img class="art" alt="" src="${arts[g.id].toDataURL()}"><h2>${g.title}</h2><ul>${g.how.map(h => `<li>${h}</li>`).join("")}</ul>
+  sheet(`<img class="art" alt="" src="${artOf(g).toDataURL()}"><h2>${g.title}</h2><ul>${g.how.map(h => `<li>${h}</li>`).join("")}</ul>
     <div class="pair"><div class="seg" id="segM"><button data-v="0">نقط ووقت</button><button data-v="1">صمود بـ ${ar(lives(g))} قلوب</button></div>
     <div class="seg" id="segD"><button data-v="0">سهل</button><button data-v="1">عادي</button><button data-v="2">صعب</button></div></div>
     ${r.best || r.surv ? `<p class="best">${[r.best && `أحسن نتيجة ${ar(r.best)}`, r.surv && `أطول صمود ${mins(r.surv)}`].filter(Boolean).join("، ")}</p>` : ""}${act("go", "يلا نلعب")}${act("back", "رجوع", true)}`,
